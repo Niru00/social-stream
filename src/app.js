@@ -4,13 +4,15 @@ const postRouter = require("./routes/post.routes");
 const userRouter = require("./routes/user.routes");
 const cookie = require("cookie-parser");
 const cors = require('cors');
+const path = require("path");   
 
 const app= express();
 app.use(express.json());
-app.use(express.static("./public"));
+
+
 
     app.use(cors({
-        origin:"http://localhost:5173",
+        origin:"https://social-stream-etc5.onrender.com/",
         credentials:true
     }))
 app.use(cookie());
@@ -19,5 +21,10 @@ app.use("/api/posts",postRouter);
 app.use("/api/user",userRouter);
 
 
+app.use(express.static(path.join(__dirname, "../public")));
+
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, "../public", "index.html"));
+});
 
 module.exports = app;
