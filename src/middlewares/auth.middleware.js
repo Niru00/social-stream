@@ -12,8 +12,8 @@ async function identifyUsermiddleware(req,res,next) {
         })
     }
 
-    // next time i will fix
-    const istokenValid = await redis.get(token)
+
+    const istokenValid = await redis.get(`insta:blacklist:${token}`);
 
     if(istokenValid){
         res.status(401).json({

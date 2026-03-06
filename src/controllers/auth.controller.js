@@ -100,18 +100,37 @@ const client = new ImageKit({
   }
 
 
-  async function logoutController(req,res) {
-      const token = req.cookies.token
+ async function logoutController(req, res) {
+  try {
+    const token = req.cookies.token;
 
-      res.clearCookie("token");
+    if (!token) {
+      return res.status(400).json({
+        message: "No token found"
+      });
+    }
 
-      await redis.set(`insta:blacklist:${token}`,Date.now().toString());
+    res.clearCookie("token");
 
-     res.status(200).json({
-      message:"user logout succesfully"
-     })
+    // blacklist token for 24 hours
+    await redis.set(
+      `insta:blacklist:${token}`,
+      "logout",
+      "EX",
+      60 * 60 * 24
+    );
 
+    res.status(200).json({
+      message: "User logout successfully"
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Logout failed",
+      error: error.message
+    });
   }
+}
 
   
    async function getMeController(req, res) {
