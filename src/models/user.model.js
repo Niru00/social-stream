@@ -4,12 +4,14 @@ const userSchema=new mongoose.Schema({
     username:{
         type:String,
         unique:[true,"username already exists"],
-        required:[true,"username is requires"]
+        required:[true,"username is requires"],
+        trim:true
     },
     email:{
         type:String,
         unique:[true,"email already exsits"],
-        required:[true,"email is required"]
+        required:[true,"email is required"],
+        trim:true
     },
     bio:String,
     profileImage:{

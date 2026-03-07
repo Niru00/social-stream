@@ -92,7 +92,7 @@ async function unfollowUsercontroller(req, res) {
 async function acceptFollowreqController(req, res) {
   try {
     const meId = req.user.id;
-    const { username } = req.params;
+    const username = req.params.username.trim();
 
     const pendingUser = await userModel.findOne({ username });
 
@@ -104,7 +104,7 @@ async function acceptFollowreqController(req, res) {
       {
         follower: pendingUser._id,
         following: meId,
-        status: "pending",
+        status: "pending"
       },
       { status: "accepted" },
       { new: true }
@@ -115,14 +115,13 @@ async function acceptFollowreqController(req, res) {
     }
 
     res.status(200).json({
-      message: `You accepted ${username}'s follow request`,
+      message: `You accepted ${username}'s follow request`
     });
 
   } catch (err) {
     res.status(500).json({ message: "Failed to accept request" });
   }
 }
-
 
 async function rejectFollowController(req, res) {
   try {
