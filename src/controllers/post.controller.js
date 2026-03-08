@@ -214,6 +214,60 @@ async function commentFetchController(req,res) {
     })
 }
 
+async function getEachpostwithdetails(req,res) {
+    const postID = req.params.postID;
+    const post = await postModel.findById(postID).lean().populate("user","username profileImage");
+
+    const likes = await likeModel.countDocuments({post:postID});
+    const comments = await commentModel.countDocuments({post:postID});
+ 
+    const allComments = await commentModel.find({post:postID}).populate("user","username profileImage")
+
+    if(!post){
+        return res.status(404).json({
+            message:"post not found"
+        })
+    }
+
+    post.likes = likes;
+    post.comments = comments;
+    post.allComments = allComments;
+
+    res.status(200).json({
+        message:"post fetched succesfully",
+        post:post,  
+    })
+
+}
+
+async function deletePostController(req,res) {
+    const postID = req.params.postID;
+    const post = await postModel.findById(postID);
+
+    if(!post){
+        return res.status(404).json({
+            message:"post not found"
+        })
+    }
+
+    const userValid = post.user.toString() === req.user.id ;
+    
+    if(!userValid){ 
+        return res.status(403).json({
+            message:"forbiden content"
+        })
+    }
+
+    await likeModel.deleteMany({post:postID});
+    await commentModel.deleteMany({post:postID});
+
+    await postModel.findByIdAndDelete(postID);
+
+    res.status(200).json({
+        message:"post deleted succesfully"
+    })
+}
+
 
 module.exports={
     createPostcontroller,
@@ -224,5 +278,7 @@ module.exports={
    dislikePostcontroller,
    getUserPostControlller,
    commentOnpostController,
-   commentFetchController
+   commentFetchController,
+   getEachpostwithdetails,
+    deletePostController
 }

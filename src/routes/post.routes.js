@@ -16,6 +16,8 @@ postRouter.get("/feed", identifyUser.identifyUsermiddleware,postController.getFe
 postRouter.get("/:userId",identifyUser.identifyUsermiddleware,postController.getUserPostControlller);
 postRouter.post("/comment/:postID",identifyUser.identifyUsermiddleware,postController.commentOnpostController);
 postRouter.get("/comments/:postID",identifyUser.identifyUsermiddleware,postController.commentFetchController);
+postRouter.get("/post/:postID",identifyUser.identifyUsermiddleware,postController.getEachpostwithdetails);
+postRouter.delete("/:postID",identifyUser.identifyUsermiddleware,postController.deletePostController);  
 
 
 module.exports = postRouter;
